@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <title>Local AI Gateway — Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Navegação e sessões">
+      <a class="brand" href="#" aria-label="Local AI Gateway">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>LOCAL<span>AI</span></strong><small>GATEWAY STUDIO</small></span>
+      </a>
+
+      <button id="btn-new-chat" class="btn-primary new-chat"><span aria-hidden="true">＋</span> Nova conversa <kbd>⌘ K</kbd></button>
+
+      <div class="sidebar-section sessions-section">
+        <div class="section-heading"><h3>Conversas</h3><span class="section-caption">SESSÕES SALVAS</span></div>
+        <ul id="sessions-list" class="list"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="stats-box">
+          <div class="stats-header">
+            <div class="stats-title"><span class="status-dot" aria-hidden="true"></span><h3>Uso da API</h3></div>
+            <button id="btn-refresh-stats" class="icon-button" title="Atualizar estatísticas" aria-label="Atualizar estatísticas">↻</button>
+          </div>
+          <p class="stats-total"><strong id="stat-total-tokens">0</strong><span>tokens utilizados</span></p>
+          <p class="stats-requests"><span id="stat-total-reqs">0</span> requisições</p>
+          <ul id="stats-by-model" class="list small-list"></ul>
+        </div>
+        <div class="local-note"><span class="lock-icon" aria-hidden="true">▣</span><span>Executando localmente<br /><strong>Seus dados ficam no seu dispositivo</strong></span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="workspace-title"><span class="eyebrow">WORKSPACE</span><strong>Playground <span class="chevron">⌄</span></strong></div>
+        <div class="topbar-divider" aria-hidden="true"></div>
+        <div class="control-group provider-control"><label for="select-provider">PROVEDOR</label><select id="select-provider" aria-label="Provedor"></select></div>
+        <div class="control-group model-control"><label for="select-model">MODELO</label><div class="model-fields"><select id="select-model" aria-label="Modelo"></select><input type="text" id="input-custom-model" placeholder="ID customizado…" title="Sobrescreve o modelo selecionado acima" aria-label="ID de modelo customizado" /></div></div>
+        <div class="topbar-spacer"></div>
+        <div class="control-group history-control">
+          <label for="range-history">HISTÓRICO <strong id="label-history-limit">4</strong><span>msgs</span></label>
+          <input type="range" id="range-history" min="0" max="20" value="4" />
+          <span id="badge-isolated" class="badge-isolated hidden">Pergunta isolada</span>
+        </div>
+        <div class="topbar-actions"><button id="btn-toggle-system" class="btn-secondary"><span aria-hidden="true">⚙</span> System prompt</button><button id="btn-clear-history" class="btn-danger"><span aria-hidden="true">⌫</span> Limpar memória</button></div>
+      </header>
+
+      <section id="system-panel" class="system-panel hidden" aria-label="Configurações do system prompt">
+        <div class="panel-heading"><div><span class="eyebrow">PERSONALIZAÇÃO</span><h2>System prompt</h2></div><p>Defina o contexto e o comportamento do assistente.</p></div>
+        <div class="preset-bar">
+          <select id="select-preset" aria-label="Carregar preset"><option value="">Carregar preset…</option></select>
+          <input type="text" id="input-preset-name" placeholder="Nome do novo preset…" aria-label="Nome do preset" />
+          <button id="btn-save-preset" class="btn-secondary">Salvar preset</button>
+          <button id="btn-delete-preset" class="btn-danger">Excluir preset</button>
+        </div>
+        <textarea id="textarea-system-prompt" rows="3" placeholder="Instruções de sistema (ex.: Responda de forma direta e técnica, sem introduções)…" aria-label="Instruções de sistema"></textarea>
+      </section>
+
+      <section id="chat-feed" class="chat-feed" aria-label="Conversa" aria-live="polite">
+        <div class="welcome-screen" aria-hidden="true">
+          <div class="welcome-orbit"><span class="orbit-core"><span class="brand-mark"><span></span><span></span><span></span></span></span><i class="orbit orbit-one"></i><i class="orbit orbit-two"></i><span class="orbit-spark spark-one"></span><span class="orbit-spark spark-two"></span></div>
+          <span class="eyebrow">SEU ESPAÇO DE IA</span>
+          <h1>Uma conversa.<br /><span>Possibilidades infinitas.</span></h1>
+          <p>Conecte-se ao seu modelo e comece a explorar.</p>
+          <div class="welcome-chips"><span><i></i> Privado por padrão</span><span><i></i> Conexão local</span></div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form id="chat-form" class="chat-input-area">
+          <div class="composer-topline"><span class="composer-context"><span class="context-dot"></span> Nova mensagem</span><span class="composer-hint">Enter para enviar <kbd>⇧ Enter</kbd> nova linha</span></div>
+          <textarea id="input-message" rows="2" placeholder="Escreva sua mensagem…" required aria-label="Sua mensagem"></textarea>
+          <div class="send-controls">
+            <div class="composer-tools"><label class="checkbox-label"><input type="checkbox" id="check-stream" checked /><span class="toggle-track" aria-hidden="true"></span><span>Streaming</span></label><span class="composer-separator"></span><span class="composer-local"><span class="status-dot"></span> Local e seguro</span></div>
+            <button type="submit" id="btn-send" class="btn-primary send-button"><span>Enviar</span><span class="send-arrow" aria-hidden="true">↑</span></button>
+          </div>
+        </form>
+        <p class="composer-disclaimer">O Local AI Gateway conecta você diretamente aos provedores configurados.</p>
+      </footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

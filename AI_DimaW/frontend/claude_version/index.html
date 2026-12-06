@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#090c12" />
+  <title>Local AI Gateway</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR: SESSÕES E AUDITORIA DE TOKENS -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversas e consumo">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="18" height="18"><path d="M16 5l3.2 7.8L27 16l-7.8 3.2L16 27l-3.2-7.8L5 16l7.8-3.2z" fill="currentColor" /></svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">Local AI Gateway</span>
+          <span id="conn-status" class="conn-status" data-state="checking">
+            <i class="dot"></i><span id="conn-label">Conectando…</span>
+          </span>
+        </div>
+      </div>
+
+      <button id="btn-new-chat" class="btn-primary btn-block" type="button">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+        Nova Conversa
+      </button>
+
+      <div class="sidebar-section sessions-section">
+        <h3>Sessões salvas</h3>
+        <ul id="sessions-list" class="list"></ul>
+      </div>
+
+      <div class="sidebar-section stats-box">
+        <div class="stats-header">
+          <h3>Consumo de tokens</h3>
+          <button id="btn-refresh-stats" class="icon-btn" type="button" title="Atualizar" aria-label="Atualizar consumo">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" /><path d="M13.5 2.5v3h-3" /></svg>
+          </button>
+        </div>
+        <p class="stats-total"><strong id="stat-total-tokens">0</strong> <span>tokens</span></p>
+        <p class="stats-sub"><span id="stat-total-reqs">0</span> requisições</p>
+        <ul id="stats-by-model" class="list small-list"></ul>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-area">
+      <!-- BARRA SUPERIOR DE CONTROLES -->
+      <header class="topbar">
+        <button id="btn-toggle-sidebar" class="icon-btn mobile-only" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" /></svg>
+        </button>
+
+        <div class="control-group">
+          <label for="select-provider">Provedor</label>
+          <select id="select-provider"></select>
+        </div>
+
+        <div class="control-group control-model">
+          <label for="select-model">Modelo</label>
+          <div class="model-row">
+            <select id="select-model"></select>
+            <input
+              type="text"
+              id="input-custom-model"
+              placeholder="Ou digite ID customizado..."
+              title="Sobrescreve o modelo selecionado ao lado"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <div class="control-group control-history">
+          <div class="label-row">
+            <label for="range-history">
+              Histórico: <strong id="label-history-limit">4</strong> msgs
+            </label>
+            <span id="badge-isolated" class="badge-isolated hidden">Modo Pergunta Isolada</span>
+          </div>
+          <input type="range" id="range-history" min="0" max="20" value="4" />
+        </div>
+
+        <div class="control-group control-actions">
+          <button id="btn-toggle-system" type="button" aria-expanded="false" aria-controls="system-panel">System Prompt</button>
+          <button id="btn-clear-history" class="btn-danger" type="button">Limpar Memória</button>
+        </div>
+      </header>
+
+      <!-- PAINEL RECOLHÍVEL DE SYSTEM PROMPT & PRESETS -->
+      <section id="system-panel" class="system-panel hidden" aria-label="System prompt e presets">
+        <div class="preset-bar">
+          <select id="select-preset" aria-label="Carregar preset">
+            <option value="">-- Carregar Preset --</option>
+          </select>
+          <input type="text" id="input-preset-name" placeholder="Nome do novo preset..." autocomplete="off" />
+          <button id="btn-save-preset" type="button">Salvar Preset</button>
+          <button id="btn-delete-preset" class="btn-danger" type="button">Excluir Preset</button>
+        </div>
+        <textarea
+          id="textarea-system-prompt"
+          rows="3"
+          aria-label="System prompt"
+          placeholder="Instruções de sistema (ex: Responda de forma direta e técnica, sem introduções)..."
+        ></textarea>
+      </section>
+
+      <!-- FEED DE MENSAGENS -->
+      <div id="chat-feed" class="chat-feed" role="log" aria-label="Conversa"></div>
+
+      <!-- FORMULÁRIO DE ENVIO -->
+      <form id="chat-form" class="composer" autocomplete="off">
+        <div class="composer-box">
+          <textarea
+            id="input-message"
+            rows="1"
+            placeholder="Digite sua mensagem (Enter envia, Shift+Enter quebra linha)..."
+            required
+          ></textarea>
+          <button type="submit" id="btn-send" class="btn-primary btn-send">
+            <span class="btn-label">Enviar</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" /></svg>
+          </button>
+        </div>
+        <div class="composer-foot">
+          <label class="switch" for="check-stream">
+            <input type="checkbox" id="check-stream" checked />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-label">Stream</span>
+          </label>
+          <span class="composer-hint">As chaves ficam no backend local, nunca no navegador.</span>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
